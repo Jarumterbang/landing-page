@@ -1,5 +1,2 @@
-{
-  "name": "kelas",
-  "compatibility_date": "2025-11-01",
-  "assets": { "directory": "./" }
-}
+// wrangler.jsonc
+"name": "landing-page",

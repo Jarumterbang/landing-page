@@ -147,7 +147,6 @@ export default {
         <div class="time-box"><span class="seconds">00</span><div class="label">Saat</div></div>
       </div>
     </div>
-\\===================================== adjust sini shaja =============================================
 
     <div class="image-content">
       <img src="https://cdn.onpay.my/users/jarumterbang/media/uploads/lading-page-gunting-01.webp">
@@ -196,8 +195,7 @@ export default {
         }
       }
     </script>
-    
-\\===========tuakar link wasap sini ================
+  
     <div class="cta-wrapper">
       <a href="https://cs.jarumterbang.com/gunting/BS000"
          target="_blank"

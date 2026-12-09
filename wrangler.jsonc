@@ -1,5 +1,11 @@
 {
   "name": "landing-page",
-  "compatibility_date": "2025-11-01",
-  "assets": { "directory": "./" }
+  "main": "src/index.js",
+  "compatibility_date": "2024-11-01",
+  "kv_namespaces": [
+    {
+      "binding": "KLIK_KV",
+      "id": "64a9d872fc90474695a1827884c7c85c"
+    }
+  ]
 }

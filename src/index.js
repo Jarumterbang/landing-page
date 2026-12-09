@@ -7,6 +7,22 @@ export default {
       const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); // Waktu Malaysia
       const keyDate = `date:${today}`;
 
+      // --- SEKATAN 1: Semak Cookie di Browser ---
+      const cookieHeader = request.headers.get("Cookie") || "";
+      if (cookieHeader.includes("sudah_klik=ya")) {
+        return json({ success: false, message: "Anda sudah menekan butang ini." }, 429);
+      }
+
+      // --- SEKATAN 2: Semak IP Address (Server side) ---
+      // Sekat supaya IP yang sama tak boleh klik lebih dari 1 kali dalam masa 1 jam
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const ipKey = `ip:${ip}`;
+      
+      const ipCheck = await env.KLIK_KV.get(ipKey);
+      if (ipCheck) {
+        return json({ success: false, message: "Sila tunggu sebentar sebelum klik lagi." }, 429);
+      }
+
       try {
         // 1. Dapatkan kiraan hari ini
         let dateCount = await env.KLIK_KV.get(keyDate);
@@ -19,10 +35,22 @@ export default {
         // 3. Simpan ke KV
         await Promise.all([
           env.KLIK_KV.put(keyDate, dateCount.toString()),
-          env.KLIK_KV.put("total", total.toString())
+          env.KLIK_KV.put("total", total.toString()),
+          
+          // Simpan IP dalam KV selama 1 jam (3600 saat) untuk sekat spam
+          env.KLIK_KV.put(ipKey, "true", { expirationTtl: 3600 })
         ]);
 
-        return json({ success: true, date: today, count: dateCount });
+        // Pulangkan respons dengan set Cookie (tamat tempoh dalam 1 hari)
+        return new Response(JSON.stringify({ success: true, date: today, count: dateCount }), {
+          status: 200,
+          headers: {
+            'content-type': 'application/json',
+            'access-control-allow-origin': '*',
+            'Set-Cookie': 'sudah_klik=ya; Max-Age=86400; Path=/; SameSite=Lax'
+          }
+        });
+        
       } catch (e) {
         return json({ success: false, error: e.message }, 500);
       }
@@ -52,11 +80,14 @@ export default {
 
     // ---- Halaman Utama (Landing Page Anda) ----
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      // Ambil statistik untuk dipaparkan di landing page (Pilihan)
       let totalKlik = "0";
       try {
         totalKlik = await env.KLIK_KV.get("total") || "0";
       } catch(e) {}
+
+      // Semak jika pengguna dah ada cookie, kita sembunyikan sikit (optional)
+      const cookieHeader = request.headers.get("Cookie") || "";
+      const dahKlik = cookieHeader.includes("sudah_klik=ya");
 
       const HTML = `<!DOCTYPE html>
 <html>
@@ -69,18 +100,10 @@ export default {
     * { box-sizing: border-box; }
     body { margin: 0; padding: 0; }
     
-    /* COUNTDOWN TIMER */
     .countdown-container {
-      text-align: center;
-      background-color: #ff0000;
-      color: white;
-      padding: 15px 10px;
-      font-family: Roboto, sans-serif;
-      margin-bottom: 0;
-      position: sticky;
-      top: 0;
-      z-index: 9999;
-      width: 100%;
+      text-align: center; background-color: #ff0000; color: white;
+      padding: 15px 10px; font-family: Roboto, sans-serif;
+      margin-bottom: 0; position: sticky; top: 0; z-index: 9999; width: 100%;
     }
     .countdown-title { font-size: clamp(16px, 4.5vw, 24px); margin-bottom: 10px; font-weight: bold; letter-spacing: 1px; }
     .countdown-timer { display: flex; justify-content: center; gap: clamp(6px, 2vw, 15px); width: 100%; }
@@ -88,10 +111,8 @@ export default {
     .time-box span { font-size: clamp(22px, 7.5vw, 32px); font-weight: bold; display: block; line-height: 1; }
     .time-box .label { font-size: clamp(10px, 2.8vw, 12px); text-transform: uppercase; margin-top: 5px; letter-spacing: 0.5px; }
     
-    /* IMAGE */
     img { max-width: 100%; height: auto; display: block; margin: 0; }
 
-    /* BUTANG CTA */
     .cta-wrapper { text-align: center; margin: 30px 0; padding: 0 15px; }
     .cta-btn {
       display: inline-block; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
@@ -106,9 +127,9 @@ export default {
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
     .cta-btn.pulse { animation: pulse 1.8s infinite; }
 
-    /* STATISTIK COUNTER */
     .stats-counter { text-align: center; font-family: Roboto, sans-serif; font-size: 14px; color: #555; margin-bottom: 20px; font-weight: 500; }
     .stats-counter span { font-weight: bold; color: #128C7E; }
+    .error-msg { color: red; font-size: 14px; text-align: center; display: none; margin-top: 10px; font-weight: bold; }
   </style>
 
   <div class="countdown-container">
@@ -128,7 +149,6 @@ export default {
   </div>
   
   <script>
-    // --- KOD TIMER ANDA ---
     const targetDate = new Date("Dec 30, 2026 23:59:59").getTime();
     function updateCountdown() {
       const now = new Date().getTime();
@@ -152,28 +172,42 @@ export default {
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // --- KOD UNTUK TRACK KLIK WHATSAPP ---
+    // --- KOD BARU: Kemaskini trackClick dengan pengesahan dari Server ---
     async function trackClick(e) {
-      // Tidak block redirect, biar dia pergi WhatsApp dulu
-      fetch('/api/click', { method: 'POST' })
-        .then(() => console.log('Klik berjaya direkod'))
-        .catch(err => console.error('Gagal rekod klik', err));
+      // Jangan halang pengguna pergi ke WhatsApp serta merta (biarkan tab baru buka)
+      
+      try {
+        const response = await fetch('/api/click', { method: 'POST' });
+        const data = await response.json();
+
+        if (!data.success) {
+          // Jika server kata "Anda sudah klik", tunjuk mesej amaran
+          const errEl = document.getElementById('error-msg');
+          if (errEl) {
+            errEl.textContent = data.message || "Klik anda telah direkodkan sebelum ini.";
+            errEl.style.display = 'block';
+            setTimeout(() => { errEl.style.display = 'none'; }, 4000);
+          }
+        }
+      } catch (err) {
+        console.error('Gagal rekod klik', err);
+      }
     }
   </script>
 
   <div class="cta-wrapper">
-    <!-- Tambah 'onclick="trackClick(event)"' di sini -->
     <a href="https://cs.jarumterbang.com/gunting/BS000"
        target="_blank"
        class="cta-btn pulse"
        onclick="trackClick(event)">
        <span class="cta-icon">👉</span> WASAP TEAM SEKARANG
     </a>
+    <!-- Tempat mesej amaran jika spam -->
+    <div id="error-msg" class="error-msg"></div>
   </div>
   
-  <!-- Pilihan: Paparkan jumlah orang yang dah klik -->
   <div class="stats-counter">
-    Seramai <span>${totalKlik}</span> orang telah hubungi kami hari ini.
+    Seramai <span>${totalKlik}</span> orang telah hubungi kami.
   </div>
 
 </body>

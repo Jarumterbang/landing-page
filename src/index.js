@@ -155,7 +155,7 @@ export default {
     </div>
     
     <script>
-      const targetDate = new Date("Dec 30, 2026 23:59:59").getTime();
+      const targetDate = new Date("Dec 12, 2026 23:59:59").getTime();
       function updateCountdown() {
         const now = new Date().getTime();
         const distance = targetDate - now;

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ebook Crochet RM5</title>
+<meta name="claude:search" content="Contoh laman jualan buku crochet dalam Bahasa Melayu: ebook RM5, tawaran tambahan pakej buku, dan halaman terima kasih. A crochet ebook sales funnel with upsell, decorated with a granny square.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f0fa;--card:#fff;--ink:#35214f;--btn:#6b2d73;--on:#fff;--a:#178f86;--b:#e9a92b;--c:#d9577f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1e1529;--card:#2b1f3a;--ink:#f1eaff;--btn:#f0bd4f;--on:#271535;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1e1529;--card:#2b1f3a;--ink:#f1eaff;--btn:#f0bd4f;--on:#271535;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,sans-serif}
+main{max-width:44rem;margin:auto;padding:2rem 1.25rem}
+h1,h2,.price{font-family:'Baloo 2',cursive;line-height:1.15}
+h1{font-size:clamp(2rem,7vw,3rem);margin:.5rem 0}
+.hero{display:flex;flex-wrap:wrap;gap:2rem;align-items:center}
+.hero>div:first-child{flex:1 1 17rem}
+.square{width:12rem;aspect-ratio:1;margin:auto;border-radius:1.2rem;border:.9rem dashed var(--a);padding:.6rem;display:grid}
+.square i{display:grid;border:.8rem dotted var(--b);border-radius:1rem;padding:.6rem}
+.square b{border:.8rem dashed var(--c);border-radius:50%}
+.box{background:var(--card);border-radius:1rem;padding:1.25rem 1.5rem;margin:1.5rem 0}
+.price{font-size:2.4rem;margin:0}
+button{font:700 1.05rem Nunito,sans-serif;background:var(--btn);color:var(--on);border:0;border-radius:3rem;padding:.9rem 1.6rem;cursor:pointer;width:100%}
+.link{background:none;color:var(--ink);text-decoration:underline;font-weight:400}
+button:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+small{display:block;margin-top:.5rem}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="utama">
+<div class="hero"><div>
+<h1>Belajar crochet dari simpul pertama</h1>
+<p>Ebook mesra pemula dengan langkah demi langkah, supaya anda boleh mula mengait di rumah.</p>
+</div><div class="square" aria-hidden="true"><i><b></b></i></div></div>
+<div class="box">
+<h2>Apa dalam ebook</h2>
+<ul><li>Cara pilih benang dan jarum</li><li>Cucuk asas dengan penerangan mudah</li><li>Projek pertama: coaster granny square</li></ul>
+<p class="price">RM5</p>
+<button data-go="pakej">Beli ebook RM5</button>
+</div>
+</section>
+<section id="pakej" hidden>
+<h1>Nak tambah pakej buku sekali?</h1>
+<p>Ebook anda sudah dipilih. Kalau nak terus maju lepas projek pertama, tambah pakej buku crochet.</p>
+<div class="box">
+<h2>Pakej Buku Crochet</h2>
+<ul><li>Buku asas crochet</li><li>Buku corak beg dan aksesori</li><li>Buku corak amigurumi</li></ul>
+<p class="price">RM49</p>
+<p>Jumlah dengan ebook: RM54</p>
+<button data-go="terima-kasih" data-pilih="Ebook + Pakej Buku Crochet, RM54">Ya, tambah pakej</button>
+<button class="link" data-go="terima-kasih" data-pilih="Ebook sahaja, RM5">Tak apa, ebook sahaja</button>
+</div>
+</section>
+<section id="terima-kasih" hidden>
+<h1>Terima kasih!</h1>
+<div class="box"><p>Pilihan anda: <strong id="pesanan">Ebook sahaja, RM5</strong></p>
+<p id="rujukan" hidden>Kod rujukan: <strong id="kod"></strong></p>
+<p>Ini contoh sahaja. Tiada bayaran dibuat.</p>
+<button data-go="utama">Kembali ke muka utama</button></div>
+</section>
+</main>
+<script>
+const views=['utama','pakej','terima-kasih'];
+function show(){const h=location.hash.slice(1);const v=views.includes(h)?h:'utama';views.forEach(id=>document.getElementById(id).hidden=id!==v);scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.pilih)document.getElementById('pesanan').textContent=b.dataset.pilih;location.hash=b.dataset.go});
+addEventListener('hashchange',show);show();
+const laluan=location.pathname.split('/').filter(Boolean);
+if(laluan.length===3&&laluan[0]==='crochet'&&laluan[1]==='ebook'&&/^[a-z0-9_-]{1,30}$/i.test(laluan[2])){
+document.getElementById('kod').textContent=laluan[2];document.getElementById('rujukan').hidden=false}
+</script>
+</body>
+</html>

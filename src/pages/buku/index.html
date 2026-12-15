@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jahit Sendiri</title>
+<meta name="description" content="Isi maklumat anda untuk menempah buku jahitan melalui WhatsApp.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #f2f3ee;
+    --surface: #ffffff;
+    --fg: #14262d;
+    --muted: #566a70;
+    --line: #b9c4bf;
+    --accent: #c9361f;
+    --accent-fg: #ffffff;
+    --font-head: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1c21; --surface: #172a31; --fg: #eaf0ee; --muted: #9bb0b3; --line: #35505a;
+      --accent: #ff6a4f; --accent-fg: #1a0d09;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 20px; }
+  .gambar { display: block; border-radius: 8px; overflow: hidden; }
+  .gambar img, .gambar svg { display: block; width: 100%; height: auto; }
+  .gambar svg { max-width: 320px; margin: 0 auto; }
+  form { background: var(--surface); border: 2px dashed var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 16px; }
+  h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; line-height: 1.15; margin: 0; }
+  .field { display: grid; gap: 6px; }
+  label { font-weight: 700; font-size: .92rem; }
+  input, textarea {
+    width: 100%; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg);
+    border: 2px solid var(--line); border-radius: 6px; padding: 12px 14px; min-height: 48px;
+  }
+  textarea { min-height: 100px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .err { color: var(--accent); font-size: .88rem; min-height: 1.2em; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 6px; cursor: pointer;
+    font: 700 1rem var(--font-body); padding: 14px 24px; min-height: 48px; text-decoration: none;
+  }
+  .btn.ghost { background: transparent; color: var(--fg); border: 2px solid var(--fg); }
+  .done { background: var(--surface); border: 2px solid var(--fg); border-radius: 8px; padding: 20px; display: grid; gap: 14px; }
+  .done pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: .9rem/1.5 var(--font-body); background: var(--bg); padding: 14px; border-radius: 6px; }
+  .note { font-size: .88rem; color: var(--muted); margin: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- SATU GAMBAR BERPAUTAN. Gambar dan pautan ditukar dalam CONFIG di bawah. -->
+  <a class="gambar" id="gbrLink" href="#borang">
+    <img id="gbr" alt="" hidden>
+    <svg id="gbrContoh" viewBox="0 0 300 400" role="img" aria-label="Kulit buku contoh">
+      <defs>
+        <pattern id="ticks" width="10" height="26" patternUnits="userSpaceOnUse">
+          <line x1="0.5" y1="0" x2="0.5" y2="14" stroke="#14262d" stroke-width="1.5"/>
+          <line x1="5.5" y1="0" x2="5.5" y2="8" stroke="#14262d" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="300" height="400" rx="6" fill="#1f5f6b"/>
+      <rect x="16" y="16" width="268" height="368" rx="4" fill="none" stroke="#f6f3ea" stroke-width="1.5" stroke-dasharray="6 5" opacity=".6"/>
+      <path d="M70 96 Q150 70 230 96 L246 176 Q150 204 54 176 Z" fill="#f6f3ea" opacity=".12" stroke="#f6f3ea" stroke-width="2" stroke-dasharray="3 5"/>
+      <text x="40" y="262" font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="46" fill="#f6f3ea">JAHIT</text>
+      <text x="40" y="312" font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="46" fill="#f2c744">SENDIRI</text>
+      <rect x="0" y="360" width="300" height="26" fill="#f2c744"/>
+      <rect x="0" y="360" width="300" height="26" fill="url(#ticks)"/>
+    </svg>
+  </a>
+
+  <form id="borang" novalidate>
+    <h1>Isi maklumat anda</h1>
+    <div class="field">
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" autocomplete="name" required>
+      <div class="err" id="e-nama"></div>
+    </div>
+    <div class="field">
+      <label for="tel">No. telefon WhatsApp</label>
+      <input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="012-345 6789" required>
+      <div class="err" id="e-tel"></div>
+    </div>
+    <div class="field">
+      <label for="emel">Emel</label>
+      <input type="email" id="emel" autocomplete="email" inputmode="email" required>
+      <div class="err" id="e-emel"></div>
+    </div>
+    <div class="field">
+      <label for="alamat">Alamat rumah</label>
+      <textarea id="alamat" autocomplete="street-address" required></textarea>
+      <div class="err" id="e-alamat"></div>
+    </div>
+    <button class="btn" type="submit">Hantar tempahan</button>
+  </form>
+
+  <div id="result" hidden></div>
+</main>
+
+<script>
+  /* ====== TUKAR BAHAGIAN INI SAHAJA ====== */
+  const CONFIG = {
+    wa: "60123456789",          // nombor WhatsApp anda, format 60 tanpa + atau sempang
+    asal: "buku/pola",          // produk yang dipaparkan jika pautan tidak dikenali
+    /* Kunci = kategori/namaproduk (huruf kecil). Tambah produk baru dengan menyalin satu blok. */
+    produk: {
+      "buku/pola": {
+        nama: "Jahit Sendiri",
+        gambar: "",             // pautan gambar produk, contoh "https://cdn.onpay.my/.../gambar.webp". Kosong = guna lukisan contoh
+        pautanGambar: ""        // pautan bila gambar ditekan, contoh "https://storehub...". Kosong = pergi ke borang
+      }
+    }
+  };
+  /* ======================================= */
+
+  const $ = (id) => document.getElementById(id);
+
+  /* Pautan: /kategori/namaproduk/KOD  contoh /buku/pola/ZBK01 */
+  let seg = [];
+  try { seg = location.pathname.split("/").filter(Boolean).map((x) => decodeURIComponent(x)); } catch (e) {}
+  const kunci = ((seg[0] || "") + "/" + (seg[1] || "")).toLowerCase();
+  const P = CONFIG.produk[kunci] || CONFIG.produk[CONFIG.asal];
+  const kod = (seg[2] || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32).toUpperCase();
+
+  document.title = P.nama;
+
+  if (P.gambar) {
+    $("gbr").src = P.gambar;
+    $("gbr").alt = P.nama;
+    $("gbr").hidden = false;
+    $("gbrContoh").remove();
+  }
+  if (P.pautanGambar) {
+    $("gbrLink").href = P.pautanGambar;
+    $("gbrLink").target = "_blank";
+    $("gbrLink").rel = "noopener";
+  }
+
+  function setErr(id, msg) { $("e-" + id).textContent = msg || ""; return !msg; }
+
+  $("borang").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const nama = $("nama").value.trim();
+    const tel = $("tel").value.replace(/[\s-]/g, "");
+    const emel = $("emel").value.trim();
+    const alamat = $("alamat").value.trim();
+    let ok = true;
+    ok = setErr("nama", nama.length < 3 ? "Masukkan nama penuh." : "") && ok;
+    ok = setErr("tel", /^(\+?60|0)1\d{8,9}$/.test(tel) ? "" : "Masukkan no. telefon Malaysia, contoh 012-345 6789.") && ok;
+    ok = setErr("emel", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel) ? "" : "Masukkan emel yang betul, contoh nama@gmail.com.") && ok;
+    ok = setErr("alamat", alamat.length < 10 ? "Masukkan alamat lengkap termasuk taman atau jalan, bandar dan poskod." : "") && ok;
+    if (!ok) {
+      const first = document.querySelector(".err:not(:empty)");
+      if (first) first.parentElement.querySelector("input,textarea").focus();
+      return;
+    }
+
+    const teks = [
+      "Salam, saya nak tempah: " + P.nama,
+      "",
+      "Nama: " + nama,
+      "Tel: " + $("tel").value.trim(),
+      "Emel: " + emel,
+      "Alamat: " + alamat,
+      kod ? "" : null,
+      kod ? "Kod rujukan: " + kod : null
+    ].filter((x) => x !== null).join("\n");
+
+    const waUrl = "https://wa.me/" + CONFIG.wa + "?text=" + encodeURIComponent(teks);
+    const box = $("result");
+    box.hidden = false;
+    box.innerHTML = "";
+    const d = document.createElement("div");
+    d.className = "done";
+    const h = document.createElement("h1");
+    h.textContent = "Satu langkah lagi";
+    const pre = document.createElement("pre");
+    pre.textContent = teks;
+    const a = document.createElement("a");
+    a.className = "btn"; a.href = waUrl; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Hantar melalui WhatsApp";
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "btn ghost"; c.textContent = "Salin teks tempahan";
+    c.addEventListener("click", () => {
+      const pilih = () => {
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(() => { c.textContent = "Disalin"; }, pilih);
+      } else { pilih(); }
+    });
+    const n = document.createElement("p");
+    n.className = "note";
+    n.textContent = "Tempahan belum dihantar sehingga anda tekan hantar dalam WhatsApp. Jika WhatsApp tak terbuka sendiri, tekan butang hijau di atas.";
+    d.append(h, pre, a, c, n);
+    box.appendChild(d);
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+    location.href = waUrl;
+  });
+</script>
+</body>
+</html>

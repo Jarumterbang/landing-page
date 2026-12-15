@@ -1,7 +1,7 @@
 # Settings for Cloudflare. Change the two lines marked CHANGE, nothing else.
 
 # CHANGE: must be exactly the name of your Worker in Cloudflare.
-name = "nama-worker-anda"
+name = "landing-page"
 
 main = "src/index.js"
 compatibility_date = "2026-12-01"
@@ -16,4 +16,4 @@ fallthrough = true
 [[kv_namespaces]]
 binding = "KLIK_KV"
 # CHANGE: the ID of your KV (Cloudflare > Storage & Databases > KV).
-id = "ID_KV_ANDA"
+id = "64a9d872fc90474695a1827884c7c85c"

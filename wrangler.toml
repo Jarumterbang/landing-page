@@ -1,0 +1,19 @@
+# Settings for Cloudflare. Change the two lines marked CHANGE, nothing else.
+
+# CHANGE: must be exactly the name of your Worker in Cloudflare.
+name = "nama-worker-anda"
+
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Lets the code read the .html files as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# The click counter storage.
+[[kv_namespaces]]
+binding = "KLIK_KV"
+# CHANGE: the ID of your KV (Cloudflare > Storage & Databases > KV).
+id = "ID_KV_ANDA"

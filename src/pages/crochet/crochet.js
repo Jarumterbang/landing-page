@@ -6,8 +6,8 @@ import jualan from "./index.html";
 import { htmlResponse } from "../../shared/respond.js";
 
 // ---------- TETAPAN: ubah link di sini sahaja ----------
-const GAMBAR_TELEFON = "";   // gambar pelanggan baca di telefon
-const GAMBAR_TABLET = "";    // gambar pelanggan baca di tablet
+const GAMBAR_TELEFON = "https://ibb.co/WN1rr1wc";   // gambar pelanggan baca di telefon
+const GAMBAR_TABLET = "https://ibb.co/qLSH0gx0";    // gambar pelanggan baca di tablet
 const BAYAR = {
         ebook: "https://pay.chip-in.asia/crocebook",
         pakej1: "https://pay.chip-in.asia/crocduo",

@@ -17,7 +17,9 @@ ul{text-align:left}.harga{font-size:2.2rem;margin:.3rem 0}s{opacity:.65}
 .hijau{background:#0f7a5c}.merah{background:#c4182b}
 .biasa{color:#35214f;display:block;padding:.8rem}.amaran{background:#fff3cd;border-radius:1rem;padding:.8rem}
 [hidden]{display:none}
-</style></head><body><main>
+</style>
+<script>{{PIX}}fbq('init','{{PIXEL_ID}}');fbq('track','PageView');</script>
+</head><body><main>
 <section id="utama">
 <h1>Kini semua orang boleh buat crochet</h1>
 <p>Ebook mesra newbie dengan tips mudah supaya semua orang boleh belajar mengait di rumah sahaja.</p>
@@ -45,4 +47,5 @@ ul{text-align:left}.harga{font-size:2.2rem;margin:.3rem 0}s{opacity:.65}
 </main><script>
 function show(){const p=location.hash==='#pakej';document.getElementById('utama').hidden=p;document.getElementById('pakej').hidden=!p;scrollTo(0,0)}
 addEventListener('hashchange',show);show();
+document.querySelectorAll('a[href^="https://pay.chip-in.asia"]').forEach(a=>a.addEventListener('click',()=>{try{fbq('track','InitiateCheckout')}catch(e){}}));
 </script></body></html>

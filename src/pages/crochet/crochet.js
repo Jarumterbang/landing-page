@@ -6,8 +6,8 @@ import jualan from "./index.html";
 import { htmlResponse } from "../../shared/respond.js";
 
 // ---------- TETAPAN: ubah link di sini sahaja ----------
-const GAMBAR_TELEFON = "https://ibb.co/WN1rr1wc";   // gambar pelanggan baca di telefon
-const GAMBAR_TABLET = "https://ibb.co/qLSH0gx0";    // gambar pelanggan baca di tablet
+const GAMBAR_TELEFON = "";   // gambar pelanggan baca di telefon
+const GAMBAR_TABLET = "";    // gambar pelanggan baca di tablet
 const BAYAR = {
         ebook: "https://pay.chip-in.asia/crocebook",
         pakej1: "https://pay.chip-in.asia/crocduo",
@@ -17,6 +17,7 @@ const BAYAR = {
 const EBOOK_ASAS = "https://drive.google.com/file/d/1T7HEayIQO77iVapK6BQ6tQ_Uk8tVcUQ4/view?usp=sharing";
 const EBOOK_TAMARA = "https://drive.google.com/drive/folders/1aYvKTutTplKeIs5q7rt2VoF2SNGycb3z?usp=drive_link";
 const KELAS_TAMARA = "https://www.youtube.com/playlist?list=PLFv7zVANHSgA";
+const PIXEL_ID = "1082175758121270";   // Meta Pixel
 const CHANNEL = "https://whatsapp.com/channel/0029VbDjfgc84Om2U5RPPc3J";
 const IMG_UTAMA = "https://i.ibb.co/xSpLQ588/Panduan-Crochet-untuk-Keluarga.webp";
 const IMG_EBOOK = "https://i.ibb.co/JFHbMXrh/Panduan-Asas-Crochet-E-Book.png";
@@ -42,15 +43,18 @@ ul{text-align:left}.harga{font-size:2.2rem;margin:.3rem 0}s{opacity:.65}
 .hijau{background:#0f7a5c}.merah{background:#c4182b}
 .biasa{color:#35214f;display:block;padding:.8rem}.amaran{background:#fff3cd;border-radius:1rem;padding:.8rem}
 [hidden]{display:none}`;
-const kepala = (tajuk) => `<!doctype html>
+const PIX = "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');";
+const pixel = (acara) => `<script>${PIX}fbq('init','${PIXEL_ID}');fbq('track','PageView');${acara}</script>`;
+const kepala = (tajuk, acara = "") => `<!doctype html>
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${tajuk}</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
-<style>${CSS}</style></head><body><main>`;
+<style>${CSS}</style>${pixel(acara)}</head><body><main>`;
       
 // ---------- Halaman terima kasih ----------
 // butang = [tajuk langkah, label butang, link, kelas warna]
-const terimaKasih = (nota, butang) => kepala("Terima kasih") +
+const beli = (nilai, kunci) => `try{if(!sessionStorage.getItem('${kunci}')){fbq('track','Purchase',{value:${nilai},currency:'MYR'});sessionStorage.setItem('${kunci}','1')}}catch(e){}`;
+const terimaKasih = (nilai, kunci, nota, butang) => kepala("Terima kasih", beli(nilai, kunci)) +
         `<h1>Terima kasih kerana membeli!</h1>${nota}` +
         (butang.length ? `<div class="box">${butang.length > 1 ? '<p class="amaran">⚠️ Penting: muat turun semua ebook dan buka link YouTube sekarang. Jangan tutup halaman ini sebelum siap.</p>' : ""}` +
           butang.map((b, i) => `<h2>${i + 1}. ${b[0]}</h2><a class="btn ${b[3]}" href="${b[2]}" target="_blank" rel="noopener">${b[1]}</a>`).join("") + `</div>` : "") +
@@ -61,10 +65,10 @@ const B_ASAS = ["Muat turun ebook asas crochet", "Muat turun ebook asas", EBOOK_
 const B_TAMARA_EBOOK = ["Muat turun ebook kelas Tamara", "Muat turun ebook Tamara", EBOOK_TAMARA, ""];
 const B_TAMARA_KELAS = ["Buka kelas beg Tamara", "Buka kelas di YouTube", KELAS_TAMARA, "merah"];
 const TERIMA_KASIH = {
-        [TK_EBOOK]: () => terimaKasih(NOTA_EBOOK, [B_ASAS]),
-        [TK_PAKEJ1]: () => terimaKasih(NOTA_PAKEJ, []),
-        [TK_PAKEJ2]: () => terimaKasih(NOTA_PAKEJ, [B_TAMARA_EBOOK, B_TAMARA_KELAS]),
-        [TK_PAKEJ3]: () => terimaKasih(NOTA_PAKEJ, [B_ASAS, B_TAMARA_EBOOK, B_TAMARA_KELAS])
+        [TK_EBOOK]: () => terimaKasih(5, "ebook", NOTA_EBOOK, [B_ASAS]),
+        [TK_PAKEJ1]: () => terimaKasih(59, "pakej1", NOTA_PAKEJ, []),
+        [TK_PAKEJ2]: () => terimaKasih(97, "pakej2", NOTA_PAKEJ, [B_TAMARA_EBOOK, B_TAMARA_KELAS]),
+        [TK_PAKEJ3]: () => terimaKasih(99, "pakej3", NOTA_PAKEJ, [B_ASAS, B_TAMARA_EBOOK, B_TAMARA_KELAS])
 };
 
 const SALES = /^\/crochet\/ebook(\/[a-z0-9_-]{1,30})?\/?$/i;
@@ -72,7 +76,7 @@ const SALES = /^\/crochet\/ebook(\/[a-z0-9_-]{1,30})?\/?$/i;
 const halamanJualan = () => {
   const TOKEN = {
     IMG_UTAMA, IMG_EBOOK, IMG_PAKEJ12, IMG_PAKEJ3, GAMBAR_TELEFON, GAMBAR_TABLET,
-    BAYAR_EBOOK: BAYAR.ebook, BAYAR_PAKEJ1: BAYAR.pakej1, BAYAR_PAKEJ2: BAYAR.pakej2, BAYAR_PAKEJ3: BAYAR.pakej3
+    PIXEL_ID, PIX, BAYAR_EBOOK: BAYAR.ebook, BAYAR_PAKEJ1: BAYAR.pakej1, BAYAR_PAKEJ2: BAYAR.pakej2, BAYAR_PAKEJ3: BAYAR.pakej3
   };
   return htmlResponse(jualan.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in TOKEN ? TOKEN[k] : m)));
 };

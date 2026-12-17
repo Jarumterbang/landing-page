@@ -17,7 +17,7 @@ const BAYAR = {
 const EBOOK_ASAS = "https://drive.google.com/file/d/1T7HEayIQO77iVapK6BQ6tQ_Uk8tVcUQ4/view?usp=sharing";
 const EBOOK_TAMARA = "https://drive.google.com/drive/folders/1aYvKTutTplKeIs5q7rt2VoF2SNGycb3z?usp=drive_link";
 const KELAS_TAMARA = "https://www.youtube.com/playlist?list=PLFv7zVANHSgA";
-const PIXEL_ID = "1082175758121270";   // Meta Pixel
+const PIXEL_ID = "734123931975984";   // Meta Pixel
 const CHANNEL = "https://whatsapp.com/channel/0029VbDjfgc84Om2U5RPPc3J";
 const IMG_UTAMA = "https://i.ibb.co/xSpLQ588/Panduan-Crochet-untuk-Keluarga.webp";
 const IMG_EBOOK = "https://i.ibb.co/JFHbMXrh/Panduan-Asas-Crochet-E-Book.png";

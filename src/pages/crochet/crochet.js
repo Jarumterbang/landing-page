@@ -20,9 +20,9 @@ const KELAS_TAMARA = "https://www.youtube.com/playlist?list=PLFv7zVANHSgA";
 const PIXEL_ID = "734123931975984";   // Meta Pixel
 const CHANNEL = "https://whatsapp.com/channel/0029VbDjfgc84Om2U5RPPc3J";
 const IMG_UTAMA = "https://i.ibb.co/xSpLQ588/Panduan-Crochet-untuk-Keluarga.webp";
-const IMG_EBOOK = "https://ibb.co/dJzqXX0h";
-const IMG_PAKEJ12 = "https://ibb.co/B5h79cyJ";
-const IMG_PAKEJ3 = "https://ibb.co/Wv7p9ZS3";
+const IMG_EBOOK = "https://i.ibb.co/n85v44sW/Panduan-Asas-Crochet-E-Book.webp";
+const IMG_PAKEJ12 = "https://i.ibb.co/C3jXfmby/Jualan-Akhir-Tahun-Pakej-Crochet-Istimewa.webp";
+const IMG_PAKEJ3 = "https://i.ibb.co/nM4829h0/Size-A4.webp";
 // ---------- Alamat halaman terima kasih (letak di CHIP sebagai redirect URL) ----------
 const TK_EBOOK = "/crochet/terima-kasih-k7m2q9x4";
 const TK_PAKEJ1 = "/crochet/terima-kasih-pakej-r5t8n3";

@@ -4,5 +4,6 @@ import crochet from "./pages/crochet/crochet.js";
 import gunting from "./pages/gunting/gunting.js";
 import buku from "./pages/buku/buku.js";
 import { klik, stats } from "./api/klik.js";
+import { checkout } from "./api/checkout.js";
 
-export default [crochet, klik, stats, gunting, buku];
+export default [crochet, klik, stats, checkout, gunting, buku];

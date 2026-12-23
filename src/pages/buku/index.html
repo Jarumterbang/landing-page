@@ -5,25 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jahit Sendiri</title>
 <meta name="description" content="Pilih pakej buku pola dan bayar melalui CHIP.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;700&display=swap">
 <style>
   :root {
-    --bg: #f2f3ee;
+    --bg: #f4f6f9;
     --surface: #ffffff;
-    --fg: #14262d;
-    --muted: #566a70;
-    --line: #b9c4bf;
-    --accent: #c9361f;
+    --fg: #1a2433;
+    --muted: #5a6778;
+    --line: #d8dee6;
+    --accent: #c4161c;
     --accent-fg: #ffffff;
-    --font-head: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
-    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1c21; --surface: #13313b; --fg: #eaf0ee; --muted: #9bb0b3; --line: #35505a;
-      --accent: #ff6a4f; --accent-fg: #1a0d09;
-    }
+    --font-head: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -32,32 +26,29 @@
     font-family: var(--font-body); font-size: 16px; line-height: 1.6;
   }
   .wrap { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 20px; }
-  .gambar { display: block; border-radius: 8px; overflow: hidden; }
-  .gambar img, .gambar svg { display: block; width: 100%; height: auto; }
-  .gambar svg { max-width: 320px; margin: 0 auto; }
   h1, h2 { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; line-height: 1.15; margin: 0; text-wrap: balance; }
 
   /* Ciri produk */
   .ciri { display: grid; gap: 20px; }
-  .kad { background: var(--surface); border: 2px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+  .kad { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 1px 3px rgba(26,36,51,.06); }
   .kad h2 { font-size: 1.2rem; }
   .kad p { margin: 0; color: var(--muted); }
   .slot { border-radius: 6px; overflow: hidden; }
   .slot img { display: block; width: 100%; height: auto; }
   .slot.kosong {
     aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 12px; text-align: center;
-    background: var(--bg); border: 2px dashed var(--line); color: var(--muted); font-size: .9rem;
+    background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: .9rem;
   }
 
   /* Promo */
-  .promo { background: var(--surface); border: 2px dashed var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 16px; }
+  .promo { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(26,36,51,.06); display: grid; gap: 16px; }
   fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
   legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
   .opsyen {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start;
-    background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 14px; cursor: pointer;
+    background: var(--surface); border: 2px solid var(--line); border-radius: 8px; padding: 14px; cursor: pointer;
   }
-  .opsyen:has(input:checked) { border-color: var(--accent); }
+  .opsyen:has(input:checked) { border-color: var(--accent); background: #fdf3f3; }
   .opsyen input { accent-color: var(--accent); width: 20px; height: 20px; min-height: 0; padding: 0; margin: 2px 0 0; }
   .opsyen .info { display: grid; gap: 4px; min-width: 0; }
   .opsyen .sub { font-size: .88rem; color: var(--muted); }
@@ -70,7 +61,7 @@
   .opsyen .kini { font-family: var(--font-head); font-weight: 800; font-size: 1.35rem; line-height: 1.1; white-space: nowrap; }
 
   /* Jumlah pilihan */
-  .jumlah { background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
+  .jumlah { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
   .jumlah h3 { margin: 0; font-family: var(--font-body); font-size: 1rem; }
   .jumlah ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .jumlah li { display: flex; justify-content: space-between; gap: 12px; font-size: .92rem; }
@@ -78,7 +69,7 @@
   .jumlah li span:last-child { white-space: nowrap; }
   .jumlah .baris-jumlah {
     display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-    border-top: 2px dashed var(--line); padding-top: 10px; font-weight: 700;
+    border-top: 1px solid var(--line); padding-top: 10px; font-weight: 700;
   }
   .jumlah .baris-jumlah b { font-family: var(--font-head); font-size: 1.6rem; line-height: 1.1; }
   .jumlah .petua { margin: 0; font-size: .88rem; color: var(--muted); }
@@ -115,26 +106,6 @@
   <!-- Mesej selepas bayaran (?bayar=berjaya atau ?bayar=gagal) -->
   <div class="banner" id="banner" role="status" hidden></div>
 
-  <!-- SATU GAMBAR BERPAUTAN. Gambar dan pautan ditukar dalam CONFIG di bawah. -->
-  <a class="gambar" id="gbrLink" href="#promo">
-    <img id="gbr" alt="" hidden>
-    <svg id="gbrContoh" viewBox="0 0 300 400" role="img" aria-label="Kulit buku contoh">
-      <defs>
-        <pattern id="ticks" width="10" height="26" patternUnits="userSpaceOnUse">
-          <line x1="0.5" y1="0" x2="0.5" y2="14" stroke="#14262d" stroke-width="1.5"/>
-          <line x1="5.5" y1="0" x2="5.5" y2="8" stroke="#14262d" stroke-width="1"/>
-        </pattern>
-      </defs>
-      <rect width="300" height="400" rx="6" fill="#1f5f6b"/>
-      <rect x="16" y="16" width="268" height="368" rx="4" fill="none" stroke="#f6f3ea" stroke-width="1.5" stroke-dasharray="6 5" opacity=".6"/>
-      <path d="M70 96 Q150 70 230 96 L246 176 Q150 204 54 176 Z" fill="#f6f3ea" opacity=".12" stroke="#f6f3ea" stroke-width="2" stroke-dasharray="3 5"/>
-      <text x="40" y="262" font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="46" fill="#f6f3ea">JAHIT</text>
-      <text x="40" y="312" font-family="Trebuchet MS, sans-serif" font-weight="800" font-size="46" fill="#f2c744">SENDIRI</text>
-      <rect x="0" y="360" width="300" height="26" fill="#f2c744"/>
-      <rect x="0" y="360" width="300" height="26" fill="url(#ticks)"/>
-    </svg>
-  </a>
-
   <!-- CIRI PRODUK. Tajuk, gambar dan teks diisi dalam CONFIG di bawah (ciri). -->
   <section class="ciri" id="ciri" aria-label="Ciri produk"></section>
 
@@ -151,8 +122,6 @@
     produk: {
       "buku/pola": {
         nama: "Promo Buku Pola",
-        gambar: "",             // TAMPAL URL GAMBAR ANDA DI SINI untuk menggantikan lukisan buku biru, contoh "https://cdn.onpay.my/.../gambar.webp". Kosong = lukisan contoh masih dipaparkan
-        pautanGambar: "",       // pautan bila gambar ditekan, contoh "https://storehub...". Kosong = pergi ke pilihan pakej
 
         /* CIRI PRODUK: satu blok { } bagi setiap produk. Gambar kosong = kotak "Gambar akan diletakkan di sini". */
         ciri: [
@@ -233,18 +202,6 @@
   const P = CONFIG.produk[kunci] || CONFIG.produk[CONFIG.asal];
 
   document.title = P.nama;
-
-  if (P.gambar) {
-    $("gbr").src = P.gambar;
-    $("gbr").alt = P.nama;
-    $("gbr").hidden = false;
-    $("gbrContoh").remove(); 
-  }
-  if (P.pautanGambar) {
-    $("gbrLink").href = P.pautanGambar;
-    $("gbrLink").target = "_blank";
-    $("gbrLink").rel = "noopener";
-  }
 
   /* Kotak gambar. Jika gambar kosong, tunjuk kotak kosong bertanda. */
   function slotGambar(src, alt) {

@@ -1,5 +1,5 @@
 // Checkout for the BUKU page. Address: POST /api/checkout
-// The page sends WHAT the customer picked (package ids, region, email, ad code).
+// The page sends WHAT the customer picked (package ids) and WHO they are (name, phone, email, address).
 // This file works out the price itself (so nobody can change a price from the browser),
 // asks CHIP to create a payment, and sends back the CHIP payment page address.
 //
@@ -26,6 +26,24 @@ const PRODUK = {
     }
   }
 };
+
+// State -> shipping region (sm = Semenanjung, ss = Sabah/Sarawak). Labuan counts as Sabah/Sarawak.
+// Keep this the same as NEGERI in index.html.
+const NEGERI = {
+  "Johor": "sm", "Kedah": "sm", "Kelantan": "sm", "Melaka": "sm", "Negeri Sembilan": "sm", "Pahang": "sm",
+  "Perak": "sm", "Perlis": "sm", "Pulau Pinang": "sm", "Selangor": "sm", "Terengganu": "sm",
+  "Kuala Lumpur": "sm", "Putrajaya": "sm",
+  "Sabah": "ss", "Sarawak": "ss", "Labuan": "ss"
+};
+
+// 0123456789 / 60123456789 / +60123456789  ->  "+60123456789". Returns "" if it does not look right.
+function telefon(t) {
+  const d = String(t || "").replace(/[\s-]/g, "");
+  if (!/^(\+?60|0)1\d{8,9}$/.test(d)) return "";
+  return "+60" + d.replace(/^(\+?60|0)/, "");
+}
+
+const teks = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
 
 const salah = (mesej, status = 400) => json({ success: false, message: mesej }, status);
 
@@ -57,16 +75,23 @@ export const checkout = {
       }
     }
 
-    const pos = P.pos[String(b.wilayah)];
-    if (!pos) return salah("Sila pilih kawasan penghantaran.");
+    const negeri = String(b.negeri || "");
+    if (!NEGERI[negeri]) return salah("Sila pilih negeri.");
+    const wilayah = NEGERI[negeri];
+    const pos = P.pos[wilayah];
 
+    const nama = teks(b.nama, 100);
+    const tel = telefon(b.tel);
+    const alamat = teks(b.alamat, 128);
+    const poskod = String(b.poskod || "").trim();
+    const bandar = teks(b.bandar, 60);
     const emel = String(b.emel || "").trim();
-    if (emel.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel)) {
-      return salah("Sila masukkan emel yang betul.");
-    }
-
-    // Ad code from the link (ZBK01). Letters, digits, - and _ only.
-    const kod = String(b.kod || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32).toUpperCase();
+    if (nama.length < 2) return salah("Sila isi nama penuh.");
+    if (!tel) return salah("Sila isi nombor telefon Malaysia yang betul.");
+    if (emel.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel)) return salah("Sila masukkan emel yang betul.");
+    if (alamat.length < 5) return salah("Sila isi alamat penghantaran.");
+    if (!/^\d{5}$/.test(poskod)) return salah("Poskod mesti 5 digit.");
+    if (bandar.length < 2) return salah("Sila isi bandar.");
 
     const baris = ids.map((i) => ({ name: P.pakej[i].nama, price: P.pakej[i].harga, quantity: 1 }));
     baris.push({ name: pos.nama, price: pos.harga, quantity: 1 });
@@ -77,11 +102,26 @@ export const checkout = {
     }
 
     // After paying, CHIP sends the customer back to this same page with ?bayar=...
-    const balik = url.origin + "/" + kunci + (kod ? "/" + kod : "");
+    const balik = url.origin + "/" + kunci;
     const badan = {
       brand_id: env.CHIP_BRAND_ID,
-      client: { email: emel },
-      reference: (kod || "TANPA-KOD") + "-" + ids.join("+") + "-" + String(b.wilayah),
+      // Name, phone and address are sent here, so CHIP goes straight to its payment page.
+      client: {
+        email: emel,
+        full_name: nama,
+        phone: tel,
+        street_address: alamat,
+        city: bandar,
+        zip_code: poskod,
+        state: negeri,
+        country: "MY",
+        shipping_street_address: alamat,
+        shipping_city: bandar,
+        shipping_zip_code: poskod,
+        shipping_state: negeri,
+        shipping_country: "MY"
+      },
+      reference: ids.join("+") + "-" + wilayah,
       send_receipt: true,
       success_redirect: balik + "?bayar=berjaya",
       failure_redirect: balik + "?bayar=gagal",
@@ -89,9 +129,7 @@ export const checkout = {
       purchase: {
         currency: "MYR",
         products: baris,
-        notes: "Kod rujukan: " + (kod || "-") + " | Pakej: " + ids.join(", ") + " | Kawasan: " + b.wilayah,
-        // Ask the customer for these on CHIP's payment page.
-        request_client_details: ["full_name", "phone", "shipping_address"]
+        notes: "Pakej: " + ids.join(", ") + " | Penghantaran: " + negeri
       }
     };
 

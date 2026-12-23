@@ -92,12 +92,14 @@
   }
   .btn.ghost { background: transparent; color: var(--fg); border: 2px solid var(--fg); }
   .btn.mati { opacity: .5; cursor: not-allowed; pointer-events: none; }
-  .emel { display: grid; gap: 6px; }
-  .emel input {
+  .borang { display: grid; gap: 12px; }
+  .medan { display: grid; gap: 6px; min-width: 0; }
+  .dua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+  .medan input, .medan select {
     font: 400 1rem var(--font-body); color: var(--fg); background: var(--surface);
     border: 2px solid var(--line); border-radius: 6px; padding: 12px; min-height: 48px; width: 100%;
   }
-  .emel input[aria-invalid="true"] { border-color: var(--accent); }
+  .medan [aria-invalid="true"] { border-color: var(--accent); }
   .err { color: var(--accent); font-size: .88rem; margin: 0; min-height: 1.2em; }
   .banner { border-radius: 8px; padding: 14px 16px; font-weight: 500; border: 2px solid var(--line); background: var(--surface); }
   .banner.ok { border-color: #2a7d4f; }
@@ -224,10 +226,9 @@
     return e;
   }
 
-  /* Pautan: /kategori/namaproduk/KOD  contoh /buku/pola/ZBK01. KOD dihantar bersama pesanan ke CHIP. */
+  /* Pautan: /kategori/namaproduk/KOD  contoh /buku/pola/ZBK01. Bahagian KOD tidak digunakan (Meta Pixel menjejak iklan). */
   let seg = [];
   try { seg = location.pathname.split("/").filter(Boolean).map((x) => decodeURIComponent(x)); } catch (e) {}
-  const kod = (seg[2] || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32).toUpperCase();
   const kunci = ((seg[0] || "") + "/" + (seg[1] || "")).toLowerCase();
   const P = CONFIG.produk[kunci] || CONFIG.produk[CONFIG.asal];
 
@@ -292,7 +293,14 @@
   /* Caj penghantaran mengikut kawasan: sm = Semenanjung (+RM8), ss = Sabah/Sarawak (+RM15). */
   const CAJ_POS = { sm: 8, ss: 15 };
   const NAMA_WILAYAH = { sm: "Semenanjung", ss: "Sabah/Sarawak" };
-  const wilayah = () => (document.querySelector('input[name="wilayah"]:checked') || {}).value || "sm";
+  /* Negeri -> kawasan penghantaran. Labuan dikira Sabah/Sarawak (ubah di sini dan di checkout.js jika berbeza). */
+  const NEGERI = {
+    "Johor": "sm", "Kedah": "sm", "Kelantan": "sm", "Melaka": "sm", "Negeri Sembilan": "sm", "Pahang": "sm",
+    "Perak": "sm", "Perlis": "sm", "Pulau Pinang": "sm", "Selangor": "sm", "Terengganu": "sm",
+    "Kuala Lumpur": "sm", "Putrajaya": "sm",
+    "Sabah": "ss", "Sarawak": "ss", "Labuan": "ss"
+  };
+  const wilayah = () => NEGERI[($("negeri") || {}).value] || "sm";
   const cajPos = () => CAJ_POS[wilayah()] || 0;
   function bertindih(a, b) {
     return (a.termasuk || []).includes(b.id) || (b.termasuk || []).includes(a.id);
@@ -307,19 +315,32 @@
     $("e-bayar").textContent = "";
   }
 
+  /* Semak medan satu persatu. Pulangkan medan pertama yang salah. */
+  function semakBorang() {
+    const v = (id) => $(id).value.trim();
+    const tel = v("tel").replace(/[\s-]/g, "");
+    const semak = [
+      ["nama", v("nama").length >= 2, "Sila isi nama penuh."],
+      ["tel", /^(\+?60|0)1\d{8,9}$/.test(tel), "Sila isi nombor telefon Malaysia yang betul, contoh 0123456789."],
+      ["emel", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("emel")), "Sila masukkan emel yang betul. Resit akan dihantar ke sini."],
+      ["alamat", v("alamat").length >= 5, "Sila isi alamat penghantaran."],
+      ["poskod", /^\d{5}$/.test(v("poskod")), "Poskod mesti 5 digit."],
+      ["bandar", v("bandar").length >= 2, "Sila isi bandar."],
+      ["negeri", !!NEGERI[$("negeri").value], "Sila pilih negeri."]
+    ];
+    ["nama", "tel", "emel", "alamat", "poskod", "bandar", "negeri"].forEach((id) => $(id).setAttribute("aria-invalid", "false"));
+    const salah = semak.find((x) => !x[1]);
+    if (salah) { $(salah[0]).setAttribute("aria-invalid", "true"); }
+    return salah;
+  }
+
   async function bayar() {
     const pilih = terpilih();
-    const e = $("e-bayar"), b = $("bayar"), em = $("emel");
+    const e = $("e-bayar"), b = $("bayar");
     e.textContent = "";
-    em.setAttribute("aria-invalid", "false");
     if (!pilih.length) { e.textContent = "Sila pilih sekurang-kurangnya satu pakej."; return; }
-    const emel = em.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel)) {
-      em.setAttribute("aria-invalid", "true");
-      e.textContent = "Sila masukkan emel yang betul. Resit akan dihantar ke sini.";
-      em.focus();
-      return;
-    }
+    const salah = semakBorang();
+    if (salah) { e.textContent = salah[2]; $(salah[0]).focus(); return; }
     const teksAsal = b.textContent;
     b.disabled = true;
     b.textContent = "Sedang membawa anda ke CHIP...";
@@ -328,8 +349,11 @@
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          produk: kunci, pakej: pilih.map((o) => o.id), wilayah: wilayah(),
-          emel, kod, jumlah: jumlahAkhir()
+          produk: kunci, pakej: pilih.map((o) => o.id),
+          nama: $("nama").value.trim(), tel: $("tel").value.trim(), emel: $("emel").value.trim(),
+          alamat: $("alamat").value.trim(), poskod: $("poskod").value.trim(),
+          bandar: $("bandar").value.trim(), negeri: $("negeri").value,
+          jumlah: jumlahAkhir()
         })
       });
       const d = await res.json().catch(() => ({}));
@@ -424,41 +448,44 @@
     });
     sec.appendChild(fs);
 
-    /* Pilihan kawasan penghantaran: Semenanjung +RM8, Sabah/Sarawak +RM15. */
-    const fw = document.createElement("fieldset");
-    fw.appendChild(el("legend", "", "Di mana anda berada? (menentukan caj penghantaran)"));
-    [["sm", "Semenanjung Malaysia", 8], ["ss", "Sabah / Sarawak", 15]].forEach(([val, nama, fee], i) => {
-      const lab = el("label", "opsyen");
-      const inp = document.createElement("input");
-      inp.type = "radio"; inp.name = "wilayah"; inp.value = val; inp.id = "wil-" + val;
-      if (i === 0) inp.checked = true;
-      inp.addEventListener("change", kemasJumlah);
-      const info = el("span", "info");
-      info.append(el("strong", "", nama), el("span", "sub", "Caj penghantaran ditambah pada jumlah"));
-      const harga = el("span", "harga");
-      harga.append(el("b", "kini", "+" + rm(fee)));
-      lab.append(inp, info, harga);
-      fw.appendChild(lab);
-    });
-    sec.appendChild(fw);
+    /* Butiran penghantaran. Dihantar ke CHIP supaya CHIP terus ke halaman bayaran. */
+    const fb = document.createElement("fieldset");
+    fb.className = "borang";
+    fb.appendChild(el("legend", "", "Butiran penghantaran"));
+    const medan = (id, label, attrs, tag) => {
+      const w = el("div", "medan");
+      const l = el("label", "", label); l.setAttribute("for", id);
+      const i = document.createElement(tag || "input");
+      i.id = id;
+      Object.entries(attrs || {}).forEach(([k, v]) => i.setAttribute(k, v));
+      w.append(l, i); fb.appendChild(w); return i;
+    };
+    medan("nama", "Nama penuh", { type: "text", autocomplete: "name" });
+    medan("tel", "No. telefon", { type: "tel", autocomplete: "tel", inputmode: "tel", placeholder: "0123456789" });
+    medan("emel", "Emel (untuk resit)", { type: "email", autocomplete: "email", inputmode: "email", placeholder: "nama@contoh.com" });
+    medan("alamat", "Alamat penghantaran", { type: "text", autocomplete: "address-line1", placeholder: "No rumah, jalan, taman" });
+    const baris2 = el("div", "dua");
+    fb.appendChild(baris2);
+    const poskod = medan("poskod", "Poskod", { type: "text", autocomplete: "postal-code", inputmode: "numeric", maxlength: "5" });
+    const bandar = medan("bandar", "Bandar", { type: "text", autocomplete: "address-level2" });
+    baris2.append(poskod.parentNode, bandar.parentNode);
+    const neg = medan("negeri", "Negeri", { autocomplete: "address-level1" }, "select");
+    neg.appendChild(new Option("Pilih negeri", ""));
+    Object.keys(NEGERI).forEach((n) => neg.appendChild(new Option(n, n)));
+    neg.addEventListener("change", kemasJumlah);
+    fb.appendChild(el("p", "note", "Negara: Malaysia. Caj penghantaran ditentukan oleh negeri: Semenanjung +RM8, Sabah/Sarawak/Labuan +RM15."));
+    sec.appendChild(fb);
     const jum = el("div", "jumlah");
     jum.id = "jumlah";
     jum.setAttribute("aria-live", "polite");
     sec.appendChild(jum);
-    const kemel = el("div", "emel");
-    const lEmel = el("label", "", "Emel anda (untuk resit)");
-    lEmel.setAttribute("for", "emel");
-    const iEmel = document.createElement("input");
-    iEmel.type = "email"; iEmel.id = "emel"; iEmel.autocomplete = "email"; iEmel.inputMode = "email";
-    iEmel.placeholder = "nama@contoh.com";
-    kemel.append(lEmel, iEmel);
     const btnBayar = el("button", "btn");
     btnBayar.type = "button"; btnBayar.id = "bayar";
     btnBayar.addEventListener("click", bayar);
     const ralatBayar = el("p", "err");
     ralatBayar.id = "e-bayar"; ralatBayar.setAttribute("role", "alert");
-    const notaBayar = el("p", "note", "Anda akan dibawa ke halaman bayaran CHIP untuk mengisi nama, nombor telefon dan alamat penghantaran.");
-    sec.append(kemel, btnBayar, ralatBayar, notaBayar);
+    const notaBayar = el("p", "note", "Anda akan dibawa ke halaman bayaran CHIP yang selamat untuk memilih cara bayaran.");
+    sec.append(btnBayar, ralatBayar, notaBayar);
     kemasJumlah();
   }
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jahit Sendiri</title>
-<meta name="description" content="Isi maklumat anda untuk menempah buku jahitan melalui WhatsApp.">
+<meta name="description" content="Pilih pakej buku pola dan bayar melalui CHIP.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
   :root {
@@ -21,11 +21,12 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1c21; --surface: #172a31; --fg: #eaf0ee; --muted: #9bb0b3; --line: #35505a;
+      --bg: #0f1c21; --surface: #13313b; --fg: #eaf0ee; --muted: #9bb0b3; --line: #35505a;
       --accent: #ff6a4f; --accent-fg: #1a0d09;
     }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
     font-family: var(--font-body); font-size: 16px; line-height: 1.6;
@@ -34,34 +35,86 @@
   .gambar { display: block; border-radius: 8px; overflow: hidden; }
   .gambar img, .gambar svg { display: block; width: 100%; height: auto; }
   .gambar svg { max-width: 320px; margin: 0 auto; }
-  form { background: var(--surface); border: 2px dashed var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 16px; }
-  h1 { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; line-height: 1.15; margin: 0; }
-  .field { display: grid; gap: 6px; }
-  label { font-weight: 700; font-size: .92rem; }
-  input, textarea {
-    width: 100%; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg);
-    border: 2px solid var(--line); border-radius: 6px; padding: 12px 14px; min-height: 48px;
+  h1, h2 { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+
+  /* Ciri produk */
+  .ciri { display: grid; gap: 20px; }
+  .kad { background: var(--surface); border: 2px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+  .kad h2 { font-size: 1.2rem; }
+  .kad p { margin: 0; color: var(--muted); }
+  .slot { border-radius: 6px; overflow: hidden; }
+  .slot img { display: block; width: 100%; height: auto; }
+  .slot.kosong {
+    aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 12px; text-align: center;
+    background: var(--bg); border: 2px dashed var(--line); color: var(--muted); font-size: .9rem;
   }
-  textarea { min-height: 100px; resize: vertical; }
-  input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .err { color: var(--accent); font-size: .88rem; min-height: 1.2em; }
+
+  /* Promo */
+  .promo { background: var(--surface); border: 2px dashed var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 16px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+  legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+  .opsyen {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start;
+    background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 14px; cursor: pointer;
+  }
+  .opsyen:has(input:checked) { border-color: var(--accent); }
+  .opsyen input { accent-color: var(--accent); width: 20px; height: 20px; min-height: 0; padding: 0; margin: 2px 0 0; }
+  .opsyen .info { display: grid; gap: 4px; min-width: 0; }
+  .opsyen .sub { font-size: .88rem; color: var(--muted); }
+  .opsyen .tag {
+    justify-self: start; background: var(--accent); color: var(--accent-fg);
+    font-size: .78rem; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border-radius: 4px;
+  }
+  .opsyen .harga { display: grid; justify-items: end; text-align: right; }
+  .opsyen .asal { font-size: .85rem; color: var(--muted); }
+  .opsyen .kini { font-family: var(--font-head); font-weight: 800; font-size: 1.35rem; line-height: 1.1; white-space: nowrap; }
+
+  /* Jumlah pilihan */
+  .jumlah { background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
+  .jumlah h3 { margin: 0; font-family: var(--font-body); font-size: 1rem; }
+  .jumlah ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .jumlah li { display: flex; justify-content: space-between; gap: 12px; font-size: .92rem; }
+  .jumlah li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .jumlah li span:last-child { white-space: nowrap; }
+  .jumlah .baris-jumlah {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    border-top: 2px dashed var(--line); padding-top: 10px; font-weight: 700;
+  }
+  .jumlah .baris-jumlah b { font-family: var(--font-head); font-size: 1.6rem; line-height: 1.1; }
+  .jumlah .petua { margin: 0; font-size: .88rem; color: var(--muted); }
+
+  label { font-weight: 700; font-size: .92rem; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; width: 100%; text-align: center;
     background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 6px; cursor: pointer;
     font: 700 1rem var(--font-body); padding: 14px 24px; min-height: 48px; text-decoration: none;
   }
   .btn.ghost { background: transparent; color: var(--fg); border: 2px solid var(--fg); }
-  .done { background: var(--surface); border: 2px solid var(--fg); border-radius: 8px; padding: 20px; display: grid; gap: 14px; }
-  .done pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: .9rem/1.5 var(--font-body); background: var(--bg); padding: 14px; border-radius: 6px; }
+  .btn.mati { opacity: .5; cursor: not-allowed; pointer-events: none; }
+  .emel { display: grid; gap: 6px; }
+  .emel input {
+    font: 400 1rem var(--font-body); color: var(--fg); background: var(--surface);
+    border: 2px solid var(--line); border-radius: 6px; padding: 12px; min-height: 48px; width: 100%;
+  }
+  .emel input[aria-invalid="true"] { border-color: var(--accent); }
+  .err { color: var(--accent); font-size: .88rem; margin: 0; min-height: 1.2em; }
+  .banner { border-radius: 8px; padding: 14px 16px; font-weight: 500; border: 2px solid var(--line); background: var(--surface); }
+  .banner.ok { border-color: #2a7d4f; }
+  .banner.gagal { border-color: var(--accent); }
   .note { font-size: .88rem; color: var(--muted); margin: 0; }
   [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 <main class="wrap">
 
+  <!-- Mesej selepas bayaran (?bayar=berjaya atau ?bayar=gagal) -->
+  <div class="banner" id="banner" role="status" hidden></div>
+
   <!-- SATU GAMBAR BERPAUTAN. Gambar dan pautan ditukar dalam CONFIG di bawah. -->
-  <a class="gambar" id="gbrLink" href="#borang">
+  <a class="gambar" id="gbrLink" href="#promo">
     <img id="gbr" alt="" hidden>
     <svg id="gbrContoh" viewBox="0 0 300 400" role="img" aria-label="Kulit buku contoh">
       <defs>
@@ -80,58 +133,103 @@
     </svg>
   </a>
 
-  <form id="borang" novalidate>
-    <h1>Isi maklumat anda</h1>
-    <div class="field">
-      <label for="nama">Nama</label>
-      <input type="text" id="nama" autocomplete="name" required>
-      <div class="err" id="e-nama"></div>
-    </div>
-    <div class="field">
-      <label for="tel">No. telefon WhatsApp</label>
-      <input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="012-345 6789" required>
-      <div class="err" id="e-tel"></div>
-    </div>
-    <div class="field">
-      <label for="emel">Emel</label>
-      <input type="email" id="emel" autocomplete="email" inputmode="email" required>
-      <div class="err" id="e-emel"></div>
-    </div>
-    <div class="field">
-      <label for="alamat">Alamat rumah</label>
-      <textarea id="alamat" autocomplete="street-address" required></textarea>
-      <div class="err" id="e-alamat"></div>
-    </div>
-    <button class="btn" type="submit">Hantar tempahan</button>
-  </form>
+  <!-- CIRI PRODUK. Tajuk, gambar dan teks diisi dalam CONFIG di bawah (ciri). -->
+  <section class="ciri" id="ciri" aria-label="Ciri produk"></section>
 
-  <div id="result" hidden></div>
+  <!-- PROMO. Tajuk, gambar dan pilihan pakej diisi dalam CONFIG di bawah (promo). -->
+  <section class="promo" id="promo" aria-label="Promo" hidden></section>
+
 </main>
 
 <script>
   /* ====== TUKAR BAHAGIAN INI SAHAJA ====== */
   const CONFIG = {
-    wa: "60123456789",          // nombor WhatsApp anda, format 60 tanpa + atau sempang
     asal: "buku/pola",          // produk yang dipaparkan jika pautan tidak dikenali
     /* Kunci = kategori/namaproduk (huruf kecil). Tambah produk baru dengan menyalin satu blok. */
     produk: {
       "buku/pola": {
-        nama: "Jahit Sendiri",
-        gambar: "",             // pautan gambar produk, contoh "https://cdn.onpay.my/.../gambar.webp". Kosong = guna lukisan contoh
-        pautanGambar: ""        // pautan bila gambar ditekan, contoh "https://storehub...". Kosong = pergi ke borang
+        nama: "Promo Buku Pola",
+        gambar: "",             // TAMPAL URL GAMBAR ANDA DI SINI untuk menggantikan lukisan buku biru, contoh "https://cdn.onpay.my/.../gambar.webp". Kosong = lukisan contoh masih dipaparkan
+        pautanGambar: "",       // pautan bila gambar ditekan, contoh "https://storehub...". Kosong = pergi ke pilihan pakej
+
+        /* CIRI PRODUK: satu blok { } bagi setiap produk. Gambar kosong = kotak "Gambar akan diletakkan di sini". */
+        ciri: [
+          {
+            tajuk: "Buku Pola Senang Giler Baju Melayu Moden",
+            gambar: "https://cdn.onpay.my/users/jarumterbang/media/uploads/buku-baju-melayu-moden-hero.webp",
+            teks: "Nak jahit sendiri baju Melayu moden? Buku ini tunjuk cara buat pola baju Melayu moden dengan mudah. Formula siap dengan gambar dan juga ada video panduan sekali."
+          },
+          {
+            tajuk: "Buku Pola Senang Giler Seluar Baju Melayu",
+            gambar: "https://cdn.onpay.my/users/jarumterbang/media/uploads/buku-seluar-baju-melayu-hero.webp",
+            teks: "Buku ini tunjuk cara buat pola seluar baju Melayu dengan mudah. Kita dah ada semua formula yang diperlukan. Mudah nak ikut, siap dengan gambar dan video panduan sekali."
+          },
+          {
+            tajuk: "Buku Master Ukur",
+            gambar: "https://cdn.onpay.my/users/jarumterbang/media/uploads/buku-master-ukur-hero.webp",
+            teks: "Anda ada masalah nak cari ukuran badan sendiri atau orang lain? Buku ini akan tunjuk cara ukur badan dengan tepat supaya pola baju yang dijahit nanti muat dengan baik."
+          }
+        ],
+
+        /* PROMO: pelanggan boleh tandakan lebih daripada satu pilihan. Pilihan pertama ditanda secara automatik.
+           id = nama pendek tanpa ruang (digunakan dalam pautan bayaran di bawah).
+           asal = harga sebelum diskaun, harga = harga promo (nombor sahaja, tanpa RM).
+           diskaun dan jimat ialah teks pada label merah. Kosongkan "" jika tidak mahu label.
+           termasuk = untuk bundle sahaja: senarai id buku di dalamnya. Bundle dan buku di dalamnya
+           tidak boleh dipilih serentak (memilih satu akan menanggalkan yang lain). */
+        promo: {
+          tajuk: "Promo Hujung Tahun 2026",
+          gambar: "https://cdn.onpay.my/users/jarumterbang/media/uploads/promo-bundle.webp",
+          pilihan: [
+            {
+              id: "bundle",
+              nama: "Bundle Baju Melayu Lelaki",
+              sub: "Buku Pola Baju Melayu Moden + Buku Pola Seluar Baju Melayu + Buku Master Ukur",
+              asal: 224.99, harga: 89, diskaun: "60% OFF", jimat: "SAVE RM30",
+              termasuk: ["baju", "seluar", "ukur"]
+            },
+            {
+              id: "baju",
+              nama: "Buku Pola Baju Melayu Moden",
+              sub: "Promo Hujung Tahun",
+              asal: 92, harga: 49.99, diskaun: "46% OFF", jimat: ""
+            },
+            {
+              id: "seluar",
+              nama: "Buku Pola Seluar Baju Melayu",
+              sub: "Promo Hujung Tahun",
+              asal: 92, harga: 49.99, diskaun: "46% OFF", jimat: ""
+            },
+            {
+              id: "ukur",
+              nama: "Buku Master Ukur",
+              sub: "Promo Hujung Tahun",
+              asal: 40.99, harga: 18.99, diskaun: "54% OFF", jimat: ""
+            }
+          ]
+        }
       }
     }
   };
   /* ======================================= */
 
   const $ = (id) => document.getElementById(id);
+  const sen = (n) => Math.round(n * 100);
+  const rmSen = (c) => "RM" + (c % 100 === 0 ? c / 100 : (c / 100).toFixed(2));
+  const rm = (n) => rmSen(sen(n));
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
 
-  /* Pautan: /kategori/namaproduk/KOD  contoh /buku/pola/ZBK01 */
+  /* Pautan: /kategori/namaproduk/KOD  contoh /buku/pola/ZBK01. KOD dihantar bersama pesanan ke CHIP. */
   let seg = [];
   try { seg = location.pathname.split("/").filter(Boolean).map((x) => decodeURIComponent(x)); } catch (e) {}
+  const kod = (seg[2] || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32).toUpperCase();
   const kunci = ((seg[0] || "") + "/" + (seg[1] || "")).toLowerCase();
   const P = CONFIG.produk[kunci] || CONFIG.produk[CONFIG.asal];
-  const kod = (seg[2] || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32).toUpperCase();
 
   document.title = P.nama;
 
@@ -139,7 +237,7 @@
     $("gbr").src = P.gambar;
     $("gbr").alt = P.nama;
     $("gbr").hidden = false;
-    $("gbrContoh").remove();
+    $("gbrContoh").remove(); 
   }
   if (P.pautanGambar) {
     $("gbrLink").href = P.pautanGambar;
@@ -147,68 +245,223 @@
     $("gbrLink").rel = "noopener";
   }
 
-  function setErr(id, msg) { $("e-" + id).textContent = msg || ""; return !msg; }
+  /* Kotak gambar. Jika gambar kosong, tunjuk kotak kosong bertanda. */
+  function slotGambar(src, alt) {
+    const box = el("div", "slot");
+    if (src) {
+      const im = document.createElement("img");
+      im.src = src; im.alt = alt; im.loading = "lazy";
+      box.appendChild(im);
+    } else {
+      box.classList.add("kosong");
+      box.appendChild(el("span", "", "Gambar akan diletakkan di sini"));
+    }
+    return box;
+  }
 
-  $("borang").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const nama = $("nama").value.trim();
-    const tel = $("tel").value.replace(/[\s-]/g, "");
-    const emel = $("emel").value.trim();
-    const alamat = $("alamat").value.trim();
-    let ok = true;
-    ok = setErr("nama", nama.length < 3 ? "Masukkan nama penuh." : "") && ok;
-    ok = setErr("tel", /^(\+?60|0)1\d{8,9}$/.test(tel) ? "" : "Masukkan no. telefon Malaysia, contoh 012-345 6789.") && ok;
-    ok = setErr("emel", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel) ? "" : "Masukkan emel yang betul, contoh nama@gmail.com.") && ok;
-    ok = setErr("alamat", alamat.length < 10 ? "Masukkan alamat lengkap termasuk taman atau jalan, bandar dan poskod." : "") && ok;
-    if (!ok) {
-      const first = document.querySelector(".err:not(:empty)");
-      if (first) first.parentElement.querySelector("input,textarea").focus();
+  /* Ciri produk */
+  (P.ciri || []).forEach((c) => {
+    const kad = el("article", "kad");
+    kad.append(slotGambar(c.gambar, c.tajuk), el("h2", "", c.tajuk), el("p", "", c.teks));
+    $("ciri").appendChild(kad);
+  });
+
+  /* Mesej selepas bayaran. CHIP membawa pelanggan balik dengan ?bayar=berjaya atau ?bayar=gagal. */
+  (function () {
+    const h = new URLSearchParams(location.search).get("bayar");
+    const bn = $("banner");
+    if (h === "berjaya") {
+      bn.className = "banner ok";
+      bn.textContent = "Terima kasih! Bayaran diterima. Resit akan dihantar ke emel anda.";
+      bn.hidden = false;
+    } else if (h === "gagal") {
+      bn.className = "banner gagal";
+      bn.textContent = "Bayaran tidak berjaya atau dibatalkan. Anda boleh cuba lagi di bawah.";
+      bn.hidden = false;
+    }
+  })();
+
+  /* Promo, pilihan pakej dan jumlah */
+  const pilihan = (P.promo && P.promo.pilihan) || [];
+
+  function terpilih() {
+    const ids = [...document.querySelectorAll('input[name="pakej"]:checked')].map((i) => i.value);
+    return pilihan.filter((o) => ids.includes(o.id));
+  }
+  const jumlahSen = () => terpilih().reduce((s, o) => s + sen(o.harga), 0);
+  /* Caj penghantaran mengikut kawasan: sm = Semenanjung (+RM8), ss = Sabah/Sarawak (+RM15). */
+  const CAJ_POS = { sm: 8, ss: 15 };
+  const NAMA_WILAYAH = { sm: "Semenanjung", ss: "Sabah/Sarawak" };
+  const wilayah = () => (document.querySelector('input[name="wilayah"]:checked') || {}).value || "sm";
+  const cajPos = () => CAJ_POS[wilayah()] || 0;
+  function bertindih(a, b) {
+    return (a.termasuk || []).includes(b.id) || (b.termasuk || []).includes(a.id);
+  }
+  /* Butang bayar: aktif bila ada pilihan. Klik = minta Worker cipta pesanan CHIP. */
+  const jumlahAkhir = () => (terpilih().length ? jumlahSen() + sen(cajPos()) : 0);
+  function kemasBayar() {
+    const pilih = terpilih();
+    const b = $("bayar");
+    b.textContent = pilih.length ? "Bayar " + rmSen(jumlahAkhir()) + " sekarang" : "Pilih pakej dahulu";
+    b.disabled = !pilih.length;
+    $("e-bayar").textContent = "";
+  }
+
+  async function bayar() {
+    const pilih = terpilih();
+    const e = $("e-bayar"), b = $("bayar"), em = $("emel");
+    e.textContent = "";
+    em.setAttribute("aria-invalid", "false");
+    if (!pilih.length) { e.textContent = "Sila pilih sekurang-kurangnya satu pakej."; return; }
+    const emel = em.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel)) {
+      em.setAttribute("aria-invalid", "true");
+      e.textContent = "Sila masukkan emel yang betul. Resit akan dihantar ke sini.";
+      em.focus();
       return;
     }
+    const teksAsal = b.textContent;
+    b.disabled = true;
+    b.textContent = "Sedang membawa anda ke CHIP...";
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          produk: kunci, pakej: pilih.map((o) => o.id), wilayah: wilayah(),
+          emel, kod, jumlah: jumlahAkhir()
+        })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.success && /^https:\/\//i.test(d.checkout_url || "")) {
+        location.href = d.checkout_url;
+        return;
+      }
+      e.textContent = d.message || "Tidak dapat meneruskan. Sila cuba lagi.";
+    } catch (x) {
+      e.textContent = "Tiada sambungan internet. Sila cuba lagi.";
+    }
+    b.disabled = false;
+    b.textContent = teksAsal;
+  }
 
-    const teks = [
-      "Salam, saya nak tempah: " + P.nama,
-      "",
-      "Nama: " + nama,
-      "Tel: " + $("tel").value.trim(),
-      "Emel: " + emel,
-      "Alamat: " + alamat,
-      kod ? "" : null,
-      kod ? "Kod rujukan: " + kod : null
-    ].filter((x) => x !== null).join("\n");
-
-    const waUrl = "https://wa.me/" + CONFIG.wa + "?text=" + encodeURIComponent(teks);
-    const box = $("result");
-    box.hidden = false;
+  function kemasJumlah() {
+    const pilih = terpilih();
+    const box = $("jumlah");
     box.innerHTML = "";
-    const d = document.createElement("div");
-    d.className = "done";
-    const h = document.createElement("h1");
-    h.textContent = "Satu langkah lagi";
-    const pre = document.createElement("pre");
-    pre.textContent = teks;
-    const a = document.createElement("a");
-    a.className = "btn"; a.href = waUrl; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = "Hantar melalui WhatsApp";
-    const c = document.createElement("button");
-    c.type = "button"; c.className = "btn ghost"; c.textContent = "Salin teks tempahan";
-    c.addEventListener("click", () => {
-      const pilih = () => {
-        const r = document.createRange(); r.selectNodeContents(pre);
-        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(teks).then(() => { c.textContent = "Disalin"; }, pilih);
-      } else { pilih(); }
+    box.appendChild(el("h3", "", "Jumlah pilihan anda"));
+    if (pilih.length) {
+      const ul = document.createElement("ul");
+      pilih.forEach((o) => {
+        const li = document.createElement("li");
+        li.append(el("span", "", o.nama), el("span", "", rm(o.harga)));
+        ul.appendChild(li);
+      });
+      const liPos = document.createElement("li");
+      liPos.append(el("span", "", "Penghantaran (" + NAMA_WILAYAH[wilayah()] + ")"), el("span", "", rm(cajPos())));
+      ul.appendChild(liPos);
+      box.appendChild(ul);
+    } else {
+      box.appendChild(el("p", "petua", "Belum ada pilihan. Tandakan sekurang-kurangnya satu pakej di atas."));
+    }
+    const baris = el("div", "baris-jumlah");
+    baris.append(el("span", "", "Jumlah"), el("b", "", rmSen(pilih.length ? jumlahSen() + sen(cajPos()) : 0)));
+    box.appendChild(baris);
+
+    /* Jika semua buku dalam bundle dipilih satu-satu, tunjuk bundle yang lebih murah. */
+    const ids = pilih.map((o) => o.id);
+    pilihan.forEach((b) => {
+      if (!b.termasuk || ids.includes(b.id)) return;
+      const dalam = pilihan.filter((o) => b.termasuk.includes(o.id));
+      if (dalam.length !== b.termasuk.length || !dalam.every((o) => ids.includes(o.id))) return;
+      const jimat = dalam.reduce((s, o) => s + sen(o.harga), 0) - sen(b.harga);
+      if (jimat <= 0) return;
+      box.appendChild(el("p", "petua", "Anda pilih semua buku dalam bundle. Bundle lebih murah " + rmSen(jimat) + "."));
+      const btn = el("button", "btn ghost", "Tukar ke " + b.nama);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        const x = $("pkg-" + b.id);
+        x.checked = true;
+        x.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      box.appendChild(btn);
     });
-    const n = document.createElement("p");
-    n.className = "note";
-    n.textContent = "Tempahan belum dihantar sehingga anda tekan hantar dalam WhatsApp. Jika WhatsApp tak terbuka sendiri, tekan butang hijau di atas.";
-    d.append(h, pre, a, c, n);
-    box.appendChild(d);
-    box.scrollIntoView({ behavior: "smooth", block: "center" });
-    location.href = waUrl;
-  });
+
+    kemasBayar();
+  }
+
+  function bilaUbah(ev) {
+    const inp = ev.target;
+    if (inp.checked) {
+      const ini = pilihan.find((o) => o.id === inp.value);
+      pilihan.forEach((o) => {
+        if (o.id !== ini.id && bertindih(o, ini)) $("pkg-" + o.id).checked = false;
+      });
+    }
+    kemasJumlah();
+  }
+
+  if (pilihan.length) {
+    const sec = $("promo");
+    sec.hidden = false;
+    sec.append(el("h2", "", P.promo.tajuk), slotGambar(P.promo.gambar, P.promo.tajuk));
+    const fs = document.createElement("fieldset");
+    fs.appendChild(el("legend", "", "Pilih pakej anda (boleh pilih lebih daripada satu)"));
+    pilihan.forEach((o, i) => {
+      const lab = el("label", "opsyen");
+      const inp = document.createElement("input");
+      inp.type = "checkbox"; inp.name = "pakej"; inp.value = o.id; inp.id = "pkg-" + o.id;
+      if (i === 0) inp.checked = true;
+      inp.addEventListener("change", bilaUbah);
+      const info = el("span", "info");
+      info.append(el("strong", "", o.nama), el("span", "sub", o.sub));
+      const label = [o.diskaun, o.jimat].filter(Boolean).join(" · ");
+      if (label) info.appendChild(el("span", "tag", label));
+      const harga = el("span", "harga");
+      harga.append(el("s", "asal", rm(o.asal)), el("b", "kini", rm(o.harga)));
+      lab.append(inp, info, harga);
+      fs.appendChild(lab);
+    });
+    sec.appendChild(fs);
+
+    /* Pilihan kawasan penghantaran: Semenanjung +RM8, Sabah/Sarawak +RM15. */
+    const fw = document.createElement("fieldset");
+    fw.appendChild(el("legend", "", "Di mana anda berada? (menentukan caj penghantaran)"));
+    [["sm", "Semenanjung Malaysia", 8], ["ss", "Sabah / Sarawak", 15]].forEach(([val, nama, fee], i) => {
+      const lab = el("label", "opsyen");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "wilayah"; inp.value = val; inp.id = "wil-" + val;
+      if (i === 0) inp.checked = true;
+      inp.addEventListener("change", kemasJumlah);
+      const info = el("span", "info");
+      info.append(el("strong", "", nama), el("span", "sub", "Caj penghantaran ditambah pada jumlah"));
+      const harga = el("span", "harga");
+      harga.append(el("b", "kini", "+" + rm(fee)));
+      lab.append(inp, info, harga);
+      fw.appendChild(lab);
+    });
+    sec.appendChild(fw);
+    const jum = el("div", "jumlah");
+    jum.id = "jumlah";
+    jum.setAttribute("aria-live", "polite");
+    sec.appendChild(jum);
+    const kemel = el("div", "emel");
+    const lEmel = el("label", "", "Emel anda (untuk resit)");
+    lEmel.setAttribute("for", "emel");
+    const iEmel = document.createElement("input");
+    iEmel.type = "email"; iEmel.id = "emel"; iEmel.autocomplete = "email"; iEmel.inputMode = "email";
+    iEmel.placeholder = "nama@contoh.com";
+    kemel.append(lEmel, iEmel);
+    const btnBayar = el("button", "btn");
+    btnBayar.type = "button"; btnBayar.id = "bayar";
+    btnBayar.addEventListener("click", bayar);
+    const ralatBayar = el("p", "err");
+    ralatBayar.id = "e-bayar"; ralatBayar.setAttribute("role", "alert");
+    const notaBayar = el("p", "note", "Anda akan dibawa ke halaman bayaran CHIP untuk mengisi nama, nombor telefon dan alamat penghantaran.");
+    sec.append(kemel, btnBayar, ralatBayar, notaBayar);
+    kemasJumlah();
+  }
+
 </script>
 </body>
 </html>

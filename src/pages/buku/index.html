@@ -37,7 +37,28 @@
   h1, h2 { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; line-height: 1.15; margin: 0; text-wrap: balance; }
 
   /* Ciri produk */
-  .ciri { display: grid; gap: 20px; }
+  .ciri { display: grid; gap: 12px; min-width: 0; }
+  .tren {
+    position: relative; display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px; scroll-padding: 0 2px;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .tren::-webkit-scrollbar { display: none; }
+  .tren > .kad { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; align-content: start; }
+  .kawal { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; }
+  .kawal .anak {
+    display: grid; place-items: center; width: 48px; height: 48px; padding: 0; cursor: pointer;
+    background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 50%;
+    font: 700 1.4rem/1 var(--font-body);
+  }
+  .kawal .anak:disabled { opacity: .35; cursor: default; }
+  .titik { display: flex; justify-content: center; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .titik button {
+    width: 28px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .titik button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .titik button[aria-current="true"]::before { background: var(--accent); width: 22px; border-radius: 5px; }
+  .kiraan { text-align: center; font-size: .85rem; color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
   .kad { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 1px 3px rgba(26,36,51,.06); }
   .kad h2 { font-size: 1.2rem; }
   .kad p { margin: 0; color: var(--muted); }
@@ -83,7 +104,7 @@
   .jumlah .petua { margin: 0; font-size: .88rem; color: var(--muted); }
 
   label { font-weight: 700; font-size: .92rem; }
-  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, .tren:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; width: 100%; text-align: center;
     background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 6px; cursor: pointer;
@@ -105,7 +126,7 @@
   .banner.gagal { border-color: var(--accent); }
   .note { font-size: .88rem; color: var(--muted); margin: 0; }
   [hidden] { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tren { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
@@ -122,7 +143,7 @@
   <div class="banner" id="banner" role="status" hidden></div>
 
   <!-- CIRI PRODUK. Tajuk, gambar dan teks diisi dalam CONFIG di bawah (ciri). -->
-  <section class="ciri" id="ciri" aria-label="Ciri produk"></section>
+  <section class="ciri" id="ciri" aria-label="Ciri produk" aria-roledescription="slaid"></section>
 
   <!-- PROMO. Tajuk, gambar dan pilihan pakej diisi dalam CONFIG di bawah (promo). -->
   <section class="promo" id="promo" aria-label="Promo" hidden></section>
@@ -219,11 +240,11 @@
   document.title = P.nama;
 
   /* Kotak gambar. Jika gambar kosong, tunjuk kotak kosong bertanda. */
-  function slotGambar(src, alt) {
+  function slotGambar(src, alt, segera) {
     const box = el("div", "slot");
     if (src) {
       const im = document.createElement("img");
-      im.src = src; im.alt = alt; im.loading = "lazy";
+      im.src = src; im.alt = alt; im.loading = segera ? "eager" : "lazy";
       box.appendChild(im);
     } else {
       box.classList.add("kosong");
@@ -232,12 +253,99 @@
     return box;
   }
 
-  /* Ciri produk */
-  (P.ciri || []).forEach((c) => {
-    const kad = el("article", "kad");
-    kad.append(slotGambar(c.gambar, c.tajuk), el("h2", "", c.tajuk), el("p", "", c.teks));
-    $("ciri").appendChild(kad);
-  });
+  /* Ciri produk: slaid. Leret ke tepi, atau guna butang, titik dan anak panah papan kekunci. */
+  (function () {
+    const ciri = P.ciri || [];
+    const seksyen = $("ciri");
+    if (!ciri.length) { seksyen.hidden = true; return; }
+    const tren = el("div", "tren");
+    tren.tabIndex = 0;
+    tren.setAttribute("role", "group");
+    tren.setAttribute("aria-label", "Ciri produk. Guna anak panah kiri dan kanan untuk bertukar.");
+    ciri.forEach((c, n) => {
+      const kad = el("article", "kad");
+      kad.setAttribute("role", "group");
+      kad.setAttribute("aria-roledescription", "slaid");
+      kad.setAttribute("aria-label", (n + 1) + " daripada " + ciri.length);
+      kad.append(slotGambar(c.gambar, c.tajuk, true), el("h2", "", c.tajuk), el("p", "", c.teks));
+      tren.appendChild(kad);
+    });
+    seksyen.appendChild(tren);
+    if (ciri.length < 2) return;
+
+    const kad = [...tren.children];
+    const kurang = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prev = el("button", "anak", "\u2039"), next = el("button", "anak", "\u203A");
+    prev.type = next.type = "button";
+    prev.setAttribute("aria-label", "Produk sebelumnya");
+    next.setAttribute("aria-label", "Produk seterusnya");
+    const titik = el("div", "titik");
+    const butiran = kad.map((_, n) => {
+      const t = document.createElement("button");
+      t.type = "button";
+      t.setAttribute("aria-label", "Ke produk " + (n + 1));
+      t.addEventListener("click", () => pergi(n));
+      titik.appendChild(t);
+      return t;
+    });
+    const tengah = el("div");
+    tengah.style.cssText = "display:grid;gap:2px;min-width:0";
+    const kiraan = el("p", "kiraan");
+    kiraan.setAttribute("aria-live", "polite");
+    tengah.append(titik, kiraan);
+    const kawal = el("div", "kawal");
+    kawal.append(prev, tengah, next);
+    seksyen.appendChild(kawal);
+
+    const semasa = () => {
+      let best = 0, jarak = Infinity;
+      kad.forEach((k, n) => {
+        const d = Math.abs(k.offsetLeft - tren.scrollLeft);
+        if (d < jarak) { jarak = d; best = n; }
+      });
+      return best;
+    };
+    /* cible = slaid yang sedang dituju. Tekan pantas dua kali akan sentiasa mengira dari sini, bukan dari separuh jalan. */
+    let cible = null, tamatCible = 0, kini = 0, kunciSaiz = false, tamatSaiz = 0;
+    const asas = () => (cible !== null ? cible : semasa());
+    function pergi(n, serta) {
+      n = Math.max(0, Math.min(kad.length - 1, n));
+      cible = n;
+      clearTimeout(tamatCible);
+      tamatCible = setTimeout(() => { cible = null; }, 800);
+      tren.scrollTo({ left: kad[n].offsetLeft, behavior: kurang || serta ? "auto" : "smooth" });
+    }
+    function kemasKawal() {
+      if (kunciSaiz) return;
+      const n = semasa();
+      kini = n;
+      prev.disabled = n === 0;
+      next.disabled = n === kad.length - 1;
+      butiran.forEach((t, k) => (k === n ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current")));
+      kiraan.textContent = (n + 1) + " / " + kad.length;
+    }
+    prev.addEventListener("click", () => pergi(asas() - 1));
+    next.addEventListener("click", () => pergi(asas() + 1));
+    tren.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight") { ev.preventDefault(); pergi(asas() + 1); }
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); pergi(asas() - 1); }
+    });
+    let rAF = 0;
+    tren.addEventListener("scroll", () => {
+      /* Jari menyentuh skrin = pengguna leret sendiri, batalkan sasaran lama */
+      cancelAnimationFrame(rAF); rAF = requestAnimationFrame(kemasKawal);
+    }, { passive: true });
+    tren.addEventListener("touchstart", () => { cible = null; }, { passive: true });
+    tren.addEventListener("wheel", () => { cible = null; }, { passive: true });
+    /* Saiz skrin berubah: kekal pada slaid yang sama */
+    window.addEventListener("resize", () => {
+      kunciSaiz = true;
+      pergi(kini, true);
+      clearTimeout(tamatSaiz);
+      tamatSaiz = setTimeout(() => { kunciSaiz = false; kemasKawal(); }, 250);
+    });
+    kemasKawal();
+  })();
 
   /* Mesej selepas bayaran. CHIP membawa pelanggan balik dengan ?bayar=berjaya atau ?bayar=gagal. */
   (function () {
